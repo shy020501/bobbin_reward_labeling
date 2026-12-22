@@ -190,7 +190,7 @@ async function show(item) {
   $("grid").replaceChildren();
   if (!item) {
     $("emptyTitle").textContent = state.codex_waiting ? "Codex가 판독 중입니다" : "모든 구간을 검토했습니다";
-    $("emptyText").textContent = state.codex_waiting ? "새로고침하면 남은 검토 구간을 볼 수 있습니다." : "보상 " + state.exported.toLocaleString() + "개를 reward_steps.csv에 저장했습니다.";
+    $("emptyText").textContent = state.codex_waiting ? "새로고침하면 남은 검토 구간을 볼 수 있습니다." : "성공 프레임 " + state.exported.toLocaleString() + "개를 results.csv에 저장했습니다.";
     return;
   }
   $("ep").textContent = epName(item.ep);

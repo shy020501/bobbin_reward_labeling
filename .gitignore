@@ -1,5 +1,14 @@
-# Local datasets and labeling output
-/runs/
+# Share only the CSV outputs from the run documented in the README.
+/runs/*
+!/runs/20261222_192528_mfil9kst/
+/runs/20261222_192528_mfil9kst/*
+!/runs/20261222_192528_mfil9kst/results.csv
+!/runs/20261222_192528_mfil9kst/episodes.csv
+!/runs/20261222_192528_mfil9kst/reward_steps.csv
+!/runs/20261222_192528_mfil9kst/events.csv
+!/runs/20261222_192528_mfil9kst/needs_review.csv
+
+# Local datasets
 /bobbin_all_5/
 *.parquet
 *.mp4

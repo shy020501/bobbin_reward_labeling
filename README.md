@@ -2,6 +2,10 @@
 
 Rainbow Robotics [bobbin_all_5](https://huggingface.co/datasets/rainbowrobotics/bobbin_all_5) reward label용 코드입니다.
 
+Label 결과는 [results.csv](runs/20261222_192528_mfil9kst/results.csv)에서 확인하거나 [CSV 파일만 내려받아](https://raw.githubusercontent.com/shy020501/bobbin_reward_labeling/main/runs/20261222_192528_mfil9kst/results.csv) 코드 실행 없이 바로 사용하실 수 있습니다.
+
+미완료 에피소드인 EP 587을 제외한 623개 에피소드의 성공 프레임 3,543개(`reward = 1`)가 담겨 있습니다. `results.csv`의 `dataset_index`를 원본 데이터의 `index`에 맞춰 주세요.
+
 ## Quick Start
 
 ### 1. 환경 만들기
@@ -47,7 +51,7 @@ python ./review_bobbins.py
 - 삽입에 성공했다면 해당 프레임을, 성공한 장면이 없다면 **삽입 없음**을 선택하고 **확정 후 다음**을 눌러 주세요.
 - **보류**를 누르면 저장하지 않고 넘어갑니다. **확정 취소**를 누르면 마지막으로 저장한 판정을 되돌릴 수 있습니다.
 
-확정한 결과는 실행 폴더의 **`reward_steps.csv`**에 바로 반영됩니다.
+확정한 결과는 실행 폴더의 `reward_steps.csv`에 바로 반영됩니다. 검토할 구간이 모두 사라지면 같은 폴더에 **`results.csv`**가 자동으로 생성됩니다.
 
 ## 판정 기준
 
@@ -198,7 +202,7 @@ Bobbin을 쥔 채 그리퍼를 열면 한 구간이 시작됩니다. 같은 bobb
 
 </details>
 
-집계 기준은 `runs/20261222_192528_mfil9kst/`에 저장된 실행 결과입니다. 이 실행에서 사람이 직접 확정한 구간은 없습니다.
+집계에 사용한 [실행 결과 CSV 5개](runs/20261222_192528_mfil9kst/)를 공개했습니다. 이 실행에서 사람이 직접 확정한 구간은 없습니다.
 
 ## 결과 파일
 
@@ -206,14 +210,19 @@ Bobbin을 쥔 채 그리퍼를 열면 한 구간이 시작됩니다. 같은 bobb
 
 | 파일 | 내용 |
 | --- | --- |
+| **`results.csv`** | `needs_review.csv`에 헤더만 남으면 생성되는 최종 라벨입니다. 보상 1인 프레임의 `episode_index`, `frame_index`, `dataset_index`, `reward`만 저장합니다. |
 | `reward_steps.csv` | 보상 1로 확정한 프레임만 저장합니다. `frame_index`는 에피소드 내부, `dataset_index`는 전체 데이터 기준이며 모두 0부터 시작합니다. |
 | `needs_review.csv` | 미확정 구간의 후보, 규칙 추천(`proposed_frame`), 검토 사유를 확인할 수 있습니다. |
 | `events.csv` | 모든 열림의 측정값과 판정을 담습니다. 미확정 후보와 미완료 클립의 보상은 빈칸으로 남습니다. |
 | `episodes.csv`, `summary.json` | 에피소드별 진행 상태와 전체 집계를 확인할 수 있습니다. |
 
+`results.csv`의 `dataset_index`를 원본 데이터의 `index`와 연결하거나, `episode_index`와 `frame_index`를 함께 사용해 주세요. 미완료(`incomplete`) 에피소드는 `results.csv`에 포함되지 않으므로 `episodes.csv`에서 구분해 주세요.
+
+확정을 취소해 검토할 구간이 다시 생기면 `results.csv`를 삭제하고, 검토가 끝나면 새 판정으로 다시 생성합니다.
+
 ## 기존 결과에서 이어서 실행
 
-이어서 실행하거나 수동 검토할 때는 처음 라벨링한 데이터 경로를 `analysis.json`에서 불러옵니다.
+이어서 실행하거나 수동 검토하려면 직접 실행한 로컬 폴더를 사용해 주세요. 처음 라벨링한 데이터 경로가 담긴 `analysis.json`은 로컬에만 저장됩니다.
 
 `실행폴더명`을 이전 실행의 폴더 이름으로 바꿔 주세요.
 

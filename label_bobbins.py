@@ -25,6 +25,7 @@ RETREAT_MISMATCH = "손 회수 신호와 불일치"
 REVIEW_METHOD = "sequence_v1"
 RAW = Path("/data") / Path.home().name / "rb" / "bobbin_all_5"
 CAMERAS = ("front", "right")
+RESULT_FIELDS = ("episode_index", "frame_index", "dataset_index", "reward")
 # Source order and frame totals from the original dataset card. Fail on a different merge.
 SOURCES = (
     ("bobbin_all_2_clean", 182, 537448),
@@ -418,9 +419,19 @@ def publish(out, records, reviews):
             openings=len(rec["events"]), proposed_count=sum(v["proposed"] for v in rec["events"]),
             pending_sections=todo, reward_count=len(frames), reward_frames=" ".join(map(str, frames))))
     require(set(reviews) <= keys, "Review belongs to another run")
+    require(set(results) <= keys, "Codex review belongs to another run")
+    if tables["needs_review"]:
+        # Undoing a decision can reopen a previously completed run.
+        (out / "results.csv").unlink(missing_ok=True)
+    else:
+        tables["results"] = [
+            {field: row[field] for field in RESULT_FIELDS} for row in tables["reward_steps"]
+        ]
     for name, rows in tables.items():
         if name == "needs_review":
             fields = ["episode_index", "source", "cycle", "proposed_frame", "inspect_frames", "reasons"]
+        elif name == "results":
+            fields = RESULT_FIELDS
         elif name == "reward_steps":
             fields = list(tables["events"][0])
         else:
@@ -438,7 +449,6 @@ def publish(out, records, reviews):
                    pending_episodes=len(pending), pending_sections=len(tables["needs_review"]),
                    reviewed_sections=len(reviews), incomplete_episodes=incomplete)
     if machine:
-        require(set(results) <= keys, "Codex review belongs to another run")
         summary.update(codex_reviewed=len(results), codex_confirmed=len(approved),
                        codex_changed_frame=changed, codex_no_deposit=sum(f is None for f in approved.values()),
                        codex_second_pass=sum(r.get("stage") == 2 for r in results.values()),
@@ -490,4 +500,7 @@ if __name__ == "__main__":
     if args.codex_review:
         from codex_review import run_reviews
         run_reviews(run, args)
-    print(f'./review_bobbins.py --run "{run}"')
+    if (run / "results.csv").is_file():
+        print(f"최종 라벨: {run / 'results.csv'}")
+    else:
+        print(f'./review_bobbins.py --run "{run}"')
