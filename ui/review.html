@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bobbin 삽입 검토</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/review.css">
+  <script src="/review.js" defer></script>
+</head>
+<body>
+<header class="appbar">
+  <svg class="logo" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2.3">
+      <ellipse cx="18" cy="9" rx="12" ry="4.7"/>
+      <path d="M11 13v10q7 4 14 0V13M11 22c-9 2-6 10 7 10s16-8 7-10M11 17q7 4 14 0"/>
+    </g>
+  </svg>
+  <h1>bobbin 삽입 검토</h1>
+  <span id="run" class="mono">bobbin_all_5</span>
+  <div class="grow"></div>
+  <span id="progress"></span><progress id="meter" value="0" max="1"></progress>
+  <button id="undo" class="quiet" hidden>
+    <svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h11a6 6 0 0 1 6 6v3"/></svg>확정 취소
+  </button>
+  <button class="icon" id="refresh" aria-label="목록 새로고침" title="목록 새로고침">
+    <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>
+  </button>
+</header>
+<div id="workspace">
+  <aside>
+    <div class="side-title"><strong>검토 대기</strong><span id="remaining"></span></div>
+    <nav id="queue" aria-label="검토가 필요한 에피소드"></nav>
+    <div id="pending"></div>
+  </aside>
+  <main>
+    <div id="scroll">
+      <section id="empty" hidden>
+        <div class="done-mark">✓</div><h2 id="emptyTitle">모든 구간을 검토했습니다</h2>
+        <p id="emptyText"></p>
+      </section>
+      <section id="editor" hidden>
+        <div class="heading">
+          <h2 class="mono" id="ep"></h2><span id="source"></span>
+          <div class="grow"></div>
+          <div id="cycles" role="group" aria-label="검토할 구간"></div>
+        </div>
+        <div class="note">
+          <strong><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.2"/></svg>검토 사유</strong>
+          <span id="reason"></span>
+        </div>
+        <div class="note model" id="model" hidden>
+          <strong>Codex 판독</strong><span id="modelReason"></span>
+        </div>
+        <div class="tools">
+          <div class="playback" role="group" aria-label="후보 동시 재생">
+            <button id="play">Ⅱ 일시정지</button>
+            <select id="speed" aria-label="재생 속도">
+              <option value="5">⅙×</option><option value="10" selected>⅓×</option>
+              <option value="15">½×</option><option value="30">1×</option>
+            </select>
+            <span>−5</span>
+            <input id="position" type="range" min="-5" max="5" value="0" step="1" aria-label="열림 기준 상대 프레임">
+            <span>+5</span>
+            <button id="center" title="모든 후보를 열림 프레임에 정지">열림 시점</button>
+          </div>
+          <div class="grow"></div><span id="guidance">삽입한 순간을 하나 선택하세요.</span>
+        </div>
+        <div id="grid"></div>
+      </section>
+    </div>
+    <footer id="controls" hidden>
+      <div class="total"><span>선택</span> <strong id="selected" class="mono"></strong></div>
+      <button id="none" aria-pressed="false">삽입 없음</button>
+      <div class="grow"></div>
+      <button id="skip" title="저장 없이 다음 미확정 구간으로 이동">보류</button>
+      <button id="save" class="primary">확정 후 다음
+        <svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </button>
+    </footer>
+  </main>
+</div>
+<template id="tile">
+  <article class="tile">
+    <div class="meta">
+      <button class="toggle" aria-pressed="false">
+        <span class="check">✓</span><strong class="frame mono"></strong><span class="time mono"></span>
+      </button>
+      <span class="suggested">규칙 추천</span><div class="grow"></div>
+      <button class="inspect" title="전후 2초 살펴보기">
+        <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>상세
+      </button>
+    </div>
+    <button class="photo" aria-pressed="false">
+      <canvas width="604" height="288"></canvas>
+      <span class="labels"><span>정면</span><span>오른손</span></span>
+      <span class="clock mono">불러오는 중</span>
+    </button>
+    <dl>
+      <div title="열림 직전 닫힘 구간의 그리퍼 중앙값"><dt>열기 전 파지값</dt><dd class="grip"></dd></div>
+      <div title="열린 뒤 다음 닫힘 구간의 그리퍼 최솟값"><dt>다음 닫힘 최솟값</dt><dd class="after"></dd></div>
+      <div title="열림 시 양손 EEF 사이 거리"><dt>양손 거리</dt><dd class="distance"></dd></div>
+      <div title="열림부터 다음 닫힘까지의 오른손 EEF 변위"><dt>오른손 변위</dt><dd class="retreat"></dd></div>
+    </dl>
+  </article>
+</template>
+<dialog id="viewer">
+  <div class="dialog-head">
+    <h3 id="viewTitle" class="mono"></h3><span id="viewFrame" class="mono"></span>
+    <div class="grow"></div><button class="icon" id="close" aria-label="상세 닫기">✕</button>
+  </div>
+  <div id="detail"><img id="full" alt="정면과 오른손 카메라 원본"><span id="frameMessage"></span></div>
+  <div id="scrub">
+    <div class="dialog-row"><span>정면 · 오른손</span><span id="offset"></span></div>
+    <input id="range" type="range" aria-label="전후 프레임 탐색" step="1">
+    <div class="steps">
+      <button data-step="-30">−1초</button><button data-step="-5">−5</button><button data-step="-1">−1</button>
+      <button id="origin">열림 시점</button>
+      <button data-step="1">+1</button><button data-step="5">+5</button><button data-step="30">+1초</button>
+    </div>
+  </div>
+  <div class="dialog-bottom">
+    <span id="viewHint"></span><div class="grow"></div><button id="viewToggle" class="primary"></button>
+  </div>
+</dialog>
+<dialog id="confirm">
+  <h3 id="question"></h3><p id="explain"></p>
+  <div class="dialog-row"><button id="back">돌아가기</button><button id="accept" class="primary">확인</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "bobbin 검토 열기",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "./review_bobbins.py --port 0",
+      "cwd": "${workspaceFolder}",
+      "serverReadyAction": {
+        "action": "openIntegratedBrowser",
+        "pattern": "Bobbin review: http://127\\.0\\.0\\.1:([0-9]+)/",
+        "uriFormat": "http://127.0.0.1:%s/"
+      }
+    }
+  ]
+}
